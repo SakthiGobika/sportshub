@@ -31,5 +31,3 @@ flutter run
 ```
 
 The separate agent code also imports `python-dotenv`, `groq`, `chromadb`, and `sentence-transformers`.
-
-See the [Flutter README](flutter_app/README.md) for details on client structure and state management.
