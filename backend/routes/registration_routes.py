@@ -32,7 +32,6 @@ def create_registration(registration: RegistrationCreate):
     """, (
         registration.tournament_id,
         registration.user_id,
-        registration.team_name,
         registration.registration_status
     ))
 

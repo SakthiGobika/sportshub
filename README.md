@@ -10,24 +10,29 @@ SportsHub is a tournament management prototype with a FastAPI backend and a Flut
 
 ## Local development
 
-Use Python, PostgreSQL, and the Flutter SDK. Review [the database connection](backend/database/connection.py) and provision a local database with the tables expected by the backend routes before trying registration or tournament workflows. Agent components that call Groq read `GROQ_API_KEY` from the environment.
+Use Python 3.11, PostgreSQL, and the Flutter SDK. The application uses demo OTPs returned in API responses. Run it locally with fictional account details.
 
-The checked-in `requirements.txt` is empty. Install the dependencies used by the HTTP app and start it from the repository root:
+1. Create a PostgreSQL database named `sportshub`.
+2. From `backend/`, create and activate a Python virtual environment. Install the HTTP app dependencies with `python -m pip install -r requirements.txt`.
+3. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` to your local database connection string.
+4. From `backend/`, run the schema against the new database. Use the same connection string you put in `.env`:
+
+   ```sh
+   psql "your-database-url" -v ON_ERROR_STOP=1 -f database/schema.sql
+   python -m uvicorn app.main:app --reload
+   ```
+
+Open `http://localhost:8000/docs` to try the HTTP routes. In a separate terminal, point [ApiService.baseUrl](flutter_app/lib/services/api_service.dart) at a backend address reachable from your target device, then run `flutter pub get` and `flutter run` from `flutter_app/`.
+
+## Backend workflow test
+
+Use a disposable PostgreSQL database initialized with the schema above. Set `DATABASE_URL` to that database and run from `backend/`:
 
 ```sh
-cd backend
-python -m pip install fastapi uvicorn psycopg2-binary PyJWT
-python -m uvicorn app.main:app --reload
+python -m pip install -r requirements-dev.txt
+python -m pytest -q tests/test_http_workflow.py
 ```
 
-Open `http://localhost:8000/docs` to see the routes registered by the running backend.
+The test requests and verifies a demo OTP, creates a host account, then creates and reads back a tournament. The scripts under [backend/tests](backend/tests/) that use external services can be run individually with their respective dependencies.
 
-In a second terminal, point [ApiService.baseUrl](flutter_app/lib/services/api_service.dart) to a backend address reachable from your target device, then run:
-
-```sh
-cd flutter_app
-flutter pub get
-flutter run
-```
-
-The separate agent code also imports `python-dotenv`, `groq`, `chromadb`, and `sentence-transformers`.
+The separate agent modules use Groq, ChromaDB, and sentence-transformers. Set `GROQ_API_KEY` when using code that calls Groq.
